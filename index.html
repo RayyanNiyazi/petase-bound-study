@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A third mini study by Rayyan Niyazi: do the side chains in PETase's plastic-binding groove move when it holds a piece of plastic, and which shape does AlphaFold predict?">
+<title>PETase Bound vs Unbound</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same system as the first study: one readable column, numbered sections, PET-bottle green accent.
+   Charts: blue = AlphaFold, orange = crystals, grey = ESMFold. */
+:root{
+  --bg:#fbfcfb; --panel:#f1f5f3; --ink:#111816; --ink-2:#44504c; --ink-3:#66726e; --rule:#d9e1de;
+  --accent:#0d6b58; --accent-wash:#e1f0eb; --s1:#2a78d6; --s2:#eb6834; --s3:#7d8984; --band:#eef1f0; --miss:#c0284a;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111614;--panel:#18201d;--ink:#e9efec;--ink-2:#c2ccc8;--ink-3:#97a39e;--rule:#2b3632;--accent:#5fcfb2;--accent-wash:#16302a;--s1:#3987e5;--s2:#d95926;--s3:#8d9994;--band:#1c2522;--miss:#f0647f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111614;--panel:#18201d;--ink:#e9efec;--ink-2:#c2ccc8;--ink-3:#97a39e;--rule:#2b3632;--accent:#5fcfb2;--accent-wash:#16302a;--s1:#3987e5;--s2:#d95926;--s3:#8d9994;--band:#1c2522;--miss:#f0647f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.eyebrow{font:600 .78rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font:700 2.5rem/1.1 var(--display);margin:0 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:700 1.5rem/1.25 var(--display);margin:52px 0 10px;text-wrap:balance}
+h2 .n{color:var(--accent);margin-right:.4em}
+p{margin:0 0 14px;max-width:68ch;color:var(--ink-2)}
+.lede{font-size:1.15rem;color:var(--ink)}
+.byline{font-size:.92rem;color:var(--ink-3)}
+.mono,code{font-family:var(--mono);font-size:.92em}
+.abstract{background:var(--panel);border-radius:12px;padding:18px 20px;margin:22px 0}
+.abstract h2{margin:0 0 8px;font-size:1rem;letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono);color:var(--accent)}
+.abstract p{color:var(--ink);margin:0}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:0 0 8px;padding:0;list-style:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 8px}
+.stat{background:var(--panel);border-radius:10px;padding:14px}
+.stat b{display:block;font:600 1.6rem/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:.86rem;color:var(--ink-2);margin-top:6px}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:2rem}}
+ol.steps{margin:0;padding-left:1.3em;color:var(--ink-2);max-width:68ch}
+ol.steps li{margin-bottom:6px}
+figure{margin:18px 0 6px}
+figcaption{font-size:.9rem;color:var(--ink-3);margin-top:8px;max-width:72ch}
+figcaption b{color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;color:var(--ink-2);margin:10px 0 0}
+.key{display:inline-flex;align-items:center;gap:8px}
+.findings{display:flex;flex-direction:column;gap:14px;margin:8px 0 0;padding:0;list-style:none}
+.findings li{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:var(--ink-2);max-width:72ch}
+.findings b{color:var(--ink)}
+.note{background:var(--accent-wash);border-radius:10px;padding:14px 16px;margin:16px 0}
+.note p{margin:0;color:var(--ink)}
+.tablebox{overflow:auto;border:1px solid var(--rule);border-radius:8px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font:13px var(--mono);font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{background:var(--panel);color:var(--ink-2);font-weight:600}
+td.l,th.l{text-align:left}
+th,td.w{white-space:normal}
+th{vertical-align:bottom}
+ol.refs{padding-left:1.3em;color:var(--ink-2);font-size:.93rem;max-width:72ch}
+ol.refs li{margin-bottom:6px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--rule);font-size:.88rem;color:var(--ink-3)}
+/* HTML charts: they reflow at any width and keep readable text */
+.chartbox{background:var(--panel);border-radius:12px;padding:16px 18px 10px}
+.drow{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:8px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.drow:last-of-type{border-bottom:0}
+.dlab{font-size:.9rem;color:var(--ink)}
+.dlab span{display:block;font:12px var(--mono);color:var(--ink-3)}
+.track{position:relative;height:22px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.pt{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--bg)}
+.pt.big{width:16px;height:16px;z-index:2}
+.pt.lab{background:var(--s2)} .pt.af{background:var(--s1)} .pt.esm{background:var(--s3)}
+.axis{position:relative;height:20px;margin-left:calc(15rem + 16px);font:11px var(--mono);color:var(--ink-3)}
+.axis.full{margin-left:0}
+.axis span{position:absolute;transform:translateX(-50%);top:2px}
+.axis span:first-child{transform:none} .axis span:last-child{transform:translateX(-100%)}
+.strip{position:relative;height:34px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.strip .pt.lab{opacity:.75}
+.strip .pt.af.big{top:22%} .strip .pt.esm.big{top:78%}
+.brow{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:8px 16px;align-items:center;padding:6px 0}
+.blab{font-size:.9rem;color:var(--ink)}
+.btrack{display:flex;align-items:center;gap:8px}
+.bar{display:block;height:14px;border-radius:3px}
+.bar.af{background:var(--s1)} .bar.esm{background:var(--s3)} .bar.lab{background:var(--s2)} .bar.soft{opacity:.45}
+.seqrow{margin:4px 0 14px}
+.seq{display:flex;height:26px;gap:0}
+.c{flex:1 1 0;min-width:0;height:100%;display:block}
+.c.ok{background:var(--accent-wash)} .c.mid{background:color-mix(in srgb,var(--miss) 45%,var(--accent-wash))} .c.bad{background:var(--miss)}
+.c.na{background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 3px);opacity:.6}
+.c.sw{width:14px;height:14px;flex:none;border-radius:3px}
+.seqlab{position:relative;height:18px;font:600 11px var(--mono);color:var(--ink-2)}
+.seqlab span{position:absolute;transform:translateX(-50%);white-space:nowrap;top:2px}
+.seqlab span::before{content:"";position:absolute;left:50%;width:1px;height:4px;background:var(--ink-3)}
+.seqlab:not(.top) span::before{top:-4px} .seqlab.top span::before{bottom:-4px}
+.seqlab .m{color:var(--miss)}
+.seqends{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--ink-3)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.btitle{font:700 1rem var(--display);color:var(--ink);margin:0 0 4px}
+.bgroup{font-size:.9rem;font-weight:600;color:var(--ink);margin:10px 0 0}
+.pair .brow{grid-template-columns:4.5rem minmax(0,1fr);padding:3px 0}
+.btrack b{font:600 13px var(--mono)}
+@media (max-width:620px){.drow,.brow{grid-template-columns:1fr}.axis{margin-left:0}}
+
+/* bound study additions: green = bound, grey band = normal crystal-to-crystal wobble */
+.pt.bd{background:var(--accent)}
+.wob{position:absolute;left:0;top:4px;bottom:4px;background:color-mix(in srgb,var(--ink-3) 22%,transparent);border-radius:3px}
+.wob.clip{border-radius:3px 0 0 3px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink-3) 22%,transparent) 0 6px,color-mix(in srgb,var(--ink-3) 12%,transparent) 6px 9px)}
+.cut{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--ink-3)}
+.key .wob{position:static;display:inline-block;width:22px;height:12px}
+.key .cut{position:static;display:inline-block;height:12px}
+#fig1 .drow{padding:5px 0}
+#fig1 .track{height:20px}
+#angles td:first-child,#angles th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}
+#angles th:first-child{background:var(--panel)}
+@media (max-width:600px){
+.stack thead{display:none}
+.stack tr{display:grid;padding:8px 10px;border-bottom:1px solid var(--rule)}
+.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}
+.stack td::before{content:attr(data-l);color:var(--ink-3);text-align:left;flex:none}
+#angles th,#angles td{padding:5px 5px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Independent mini study · third in a series · December 2026</p>
+  <h1>PETase's plastic-binding groove shows no sign of changing shape when it grabs PET-like molecules</h1>
+  <p class="lede">Many enzymes change shape when they grab their target. I checked whether PETase, the enzyme that breaks down PET plastic, does that: whether the side chains lining its groove move when it holds small plastic-like molecules. In the four bound structures available, they don't move beyond normal crystal-to-crystal variation. AlphaFold's prediction of the empty enzyme matches the same shape, though it may partly remember these structures from its training data.</p>
+  <p class="byline">By Rayyan Niyazi. All data is public. Built with AI tools.</p>
+
+  <section class="abstract" aria-labelledby="abs">
+    <h2 id="abs">Summary</h2>
+    <p>I compared 4 crystal chains of PETase holding plastic-like molecules (3 structures) with the closest-matched unbound structures, and with the 26 unbound wild-type chains from my earlier studies. Every bound molecule sits in the same groove, lined by 7 side chains whose angles can be measured. None of them moves beyond normal variation on binding: the largest shift is 18.9°, and none of the 52 shifts is bigger than the normal wobble between unbound crystals. The tryptophan Trp185, which wobbles between crystals, sits at its usual angle (about 90°) in every bound structure. AlphaFold's prediction matches the bound groove to within 16.6°. The test can only catch changes larger than normal variation (about 7° to 23°, depending on the angle), and with so few bound structures this is a small study.</p>
+  </section>
+
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><b>7 of 7</b><span>groove side chains in the same position when bound</span></div>
+    <div class="stat" role="listitem"><b>18.9°</b><span>largest shift on binding</span></div>
+    <div class="stat" role="listitem"><b>4 of 4</b><span>bound chains with Trp185 at its usual ~90°</span></div>
+    <div class="stat" role="listitem"><b>≤ 16.6°</b><span>AlphaFold's gap to the bound groove</span></div>
+  </div>
+
+  <ul class="toc" aria-label="Sections">
+    <li><a href="#s1">1. Background</a></li><li><a href="#s2">2. Structures</a></li><li><a href="#s3">3. Method</a></li><li><a href="#s4">4. The groove</a></li><li><a href="#s5">5. Trp185</a></li><li><a href="#s6">6. AlphaFold</a></li><li><a href="#s7">7. Controls</a></li><li><a href="#s8">8. Literature</a></li><li><a href="#s9">9. Limits</a></li>
+  </ul>
+
+  <h2 id="s1"><span class="n">1</span>Background</h2>
+  <p>PETase holds a PET chain in a shallow groove on its surface, where the serine Ser160 cuts it. The groove is lined by side chains, including the tryptophan <b>Trp185</b> (Trp156 in the original papers' numbering), which the team that solved the first bound structures described as "wobbling" between positions [5]. My <a href="https://rayyanniyazi.github.io/petase-alphafold-study/">first study</a> showed AlphaFold predicts PETase's backbone as well as a second experiment would, and my side-chain study found the same for its side chains. But every structure in those studies was <b>unbound</b>: nothing was in the groove.</p>
+  <p>Enzymes can bind in two ways. In <b>induced fit</b>, side chains move to wrap around the target once it arrives. In a <b>pre-formed</b> site, the groove already has the right shape. If PETase uses induced fit, a prediction of the empty enzyme could miss the shape that matters for the reaction.</p>
+
+  <h2 id="s2"><span class="n">2</span>The structures</h2>
+  <p>Real PET is a long, solid plastic and can't be crystallised inside an enzyme, so researchers use small look-alikes. They also change Ser160 to alanine (S160A), so the enzyme holds the molecule without cutting it. To make a fair comparison, each bound structure is paired with the closest unbound match available: the same mutations and crystal form where possible (5XFZ), or a wild-type structure released alongside it (9M8H for 9M8I).</p>
+  <div class="tablebox"><table class="stack"><thead><tr><th class="l">Bound</th><th class="l">Holding</th><th class="l">Mutations</th><th class="l">Unbound control</th></tr></thead><tbody>
+    <tr><td class="l" data-l="Bound">5XH3 · 1.30 Å [5]</td><td class="l w" data-l="Holding">HEMT, a single PET unit with its ends capped</td><td class="l" data-l="Mutations">R132G, S160A</td><td class="l w" data-l="Control">5XFZ (same mutations, same crystal form)</td></tr>
+    <tr><td class="l" data-l="Bound">7XTW · 1.91 Å [13]</td><td class="l w" data-l="Holding">MHET, what's left after PET is cut</td><td class="l" data-l="Mutations">R132G, S160A</td><td class="l w" data-l="Control">5XFZ</td></tr>
+    <tr><td class="l" data-l="Bound">9M8I (2 chains) · 2.49 Å [14]</td><td class="l w" data-l="Holding">BHEF, a piece of the related plastic PEF</td><td class="l" data-l="Mutations">S160A</td><td class="l w" data-l="Control">9M8H (wild type, released the same day); 5XFY (S160A)</td></tr>
+    <tr><td class="l" data-l="Bound">5XH2 · 1.20 Å [5]</td><td class="l w" data-l="Holding">p-nitrophenol, a small test molecule</td><td class="l" data-l="Mutations">R132G, S160A</td><td class="l w" data-l="Control">5XFZ; shown separately, as it isn't PET-like</td></tr>
+  </tbody></table></div>
+  <figcaption><b>Table 1.</b> Bound structures and their controls (residue numbers follow UniProt; some PDB files number the mature enzyme 29 lower). Every bound molecule fits its measured electron density well (RSCC: HEMT 0.93, MHET 0.87, BHEF 0.99, p-nitrophenol 0.97; 1 is a perfect fit). Controls: 5XFZ 1.55 Å [5], 9M8H 1.30 Å [14], 5XFY 1.40 Å [5]. Crystal forms: 9M8I is P3<sub>1</sub>, 5XFY is C2, and all the others are P2<sub>1</sub>2<sub>1</sub>2<sub>1</sub>. Two engineered FAST-PETase variants with a bound molecule were left out because their extra mutations would muddy the comparison.</figcaption>
+
+  <h2 id="s3"><span class="n">3</span>Method</h2>
+  <ol class="steps">
+    <li>Defined the <b>groove</b> as every residue within 4 Å of a bound molecule in the three PET-like structures. Of those, Tyr87, Thr88, Trp159, Met161, Trp185, Ile208, His237 have side-chain angles to compare. (Gly86, Ala89 and the mutated Ala160 also touch the molecule but have none.)</li>
+    <li>Measured each groove side chain's χ1 and χ2 angles with the same code as my side-chain study, and the <b>shift</b>: how many degrees each angle moves between a bound chain and its matched unbound control. Where a crystal models a side chain in two positions, I used the first one (A), as in the side-chain study, and counted the second separately (section 5).</li>
+    <li>Compared each shift with the <b>normal wobble</b> for that angle: the 95th percentile of differences between all pairs of unbound wild-type chains from different crystal structures.</li>
+    <li>Checked the rest of the protein the same way, and compared AlphaFold's and ESMFold's predictions with the bound angles.</li>
+  </ol>
+
+  <h2 id="s4"><span class="n">4</span>The groove doesn't move</h2>
+  <figure>
+    <div class="chartbox" id="fig1" role="img" aria-label="Dot plot of how far each groove side-chain angle shifts on binding, compared with the normal wobble between unbound crystals. All shifts are under 18.9 degrees."><div class="drow"><div class="dlab">Tyr87 χ1<span>normal wobble up to 11.9°</span></div><div class="track"><b class="wob" style="width:26.44%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:11.78%" title="5XH3-A vs 5XFZ: 5.3°"></i><i class="pt bd" style="left:2.44%" title="7XTW-A vs 5XFZ: 1.1°"></i><i class="pt bd" style="left:1.78%" title="9M8I-A vs 9M8H: 0.8°"></i><i class="pt bd" style="left:11.56%" title="9M8I-B vs 9M8H: 5.2°"></i></div></div><div class="drow"><div class="dlab">Tyr87 χ2<span>normal wobble up to 13.8°</span></div><div class="track"><b class="wob" style="width:30.67%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:25.78%" title="5XH3-A vs 5XFZ: 11.6°"></i><i class="pt bd" style="left:28.00%" title="7XTW-A vs 5XFZ: 12.6°"></i><i class="pt bd" style="left:8.00%" title="9M8I-A vs 9M8H: 3.6°"></i><i class="pt bd" style="left:6.22%" title="9M8I-B vs 9M8H: 2.8°"></i></div></div><div class="drow"><div class="dlab">Thr88 χ1<span>normal wobble up to 9.7°</span></div><div class="track"><b class="wob" style="width:21.56%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:6.67%" title="5XH3-A vs 5XFZ: 3.0°"></i><i class="pt bd" style="left:4.89%" title="7XTW-A vs 5XFZ: 2.2°"></i><i class="pt bd" style="left:17.33%" title="9M8I-A vs 9M8H: 7.8°"></i><i class="pt bd" style="left:20.44%" title="9M8I-B vs 9M8H: 9.2°"></i></div></div><div class="drow"><div class="dlab">Trp159 χ1<span>normal wobble up to 7.1°</span></div><div class="track"><b class="wob" style="width:15.78%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:1.78%" title="5XH3-A vs 5XFZ: 0.8°"></i><i class="pt bd" style="left:1.11%" title="7XTW-A vs 5XFZ: 0.5°"></i><i class="pt bd" style="left:10.44%" title="9M8I-A vs 9M8H: 4.7°"></i><i class="pt bd" style="left:14.44%" title="9M8I-B vs 9M8H: 6.5°"></i></div></div><div class="drow"><div class="dlab">Trp159 χ2<span>normal wobble up to 6.5°</span></div><div class="track"><b class="wob" style="width:14.44%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:6.44%" title="5XH3-A vs 5XFZ: 2.9°"></i><i class="pt bd" style="left:7.78%" title="7XTW-A vs 5XFZ: 3.5°"></i><i class="pt bd" style="left:7.78%" title="9M8I-A vs 9M8H: 3.5°"></i><i class="pt bd" style="left:10.89%" title="9M8I-B vs 9M8H: 4.9°"></i></div></div><div class="drow"><div class="dlab">Met161 χ1<span>normal wobble up to 23.0°</span></div><div class="track"><b class="wob" style="width:51.11%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:11.56%" title="5XH3-A vs 5XFZ: 5.2°"></i><i class="pt bd" style="left:4.44%" title="7XTW-A vs 5XFZ: 2.0°"></i><i class="pt bd" style="left:42.00%" title="9M8I-A vs 9M8H: 18.9°"></i><i class="pt bd" style="left:27.33%" title="9M8I-B vs 9M8H: 12.3°"></i></div></div><div class="drow"><div class="dlab">Met161 χ2<span>normal wobble up to 14.0°</span></div><div class="track"><b class="wob" style="width:31.11%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:2.22%" title="5XH3-A vs 5XFZ: 1.0°"></i><i class="pt bd" style="left:1.33%" title="7XTW-A vs 5XFZ: 0.6°"></i><i class="pt bd" style="left:10.44%" title="9M8I-A vs 9M8H: 4.7°"></i><i class="pt bd" style="left:20.89%" title="9M8I-B vs 9M8H: 9.4°"></i></div></div><div class="drow"><div class="dlab">Trp185 χ1<span>normal wobble up to 10.4°</span></div><div class="track"><b class="wob" style="width:23.11%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:7.33%" title="5XH3-A vs 5XFZ: 3.3°"></i><i class="pt bd" style="left:8.22%" title="7XTW-A vs 5XFZ: 3.7°"></i><i class="pt bd" style="left:13.56%" title="9M8I-A vs 9M8H: 6.1°"></i><i class="pt bd" style="left:16.00%" title="9M8I-B vs 9M8H: 7.2°"></i></div></div><div class="drow"><div class="dlab">Trp185 χ2<span>normal wobble up to 159.2°</span></div><div class="track"><b class="wob clip" style="width:100.00%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:2.22%" title="5XH3-A vs 5XFZ: 1.0°"></i><i class="pt bd" style="left:10.44%" title="7XTW-A vs 5XFZ: 4.7°"></i><i class="pt bd" style="left:13.56%" title="9M8I-A vs 9M8H: 6.1°"></i><i class="pt bd" style="left:13.33%" title="9M8I-B vs 9M8H: 6.0°"></i></div></div><div class="drow"><div class="dlab">Ile208 χ1<span>normal wobble up to 15.7°</span></div><div class="track"><b class="wob" style="width:34.89%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:9.11%" title="5XH3-A vs 5XFZ: 4.1°"></i><i class="pt bd" style="left:3.33%" title="7XTW-A vs 5XFZ: 1.5°"></i><i class="pt bd" style="left:20.44%" title="9M8I-A vs 9M8H: 9.2°"></i><i class="pt bd" style="left:13.33%" title="9M8I-B vs 9M8H: 6.0°"></i></div></div><div class="drow"><div class="dlab">Ile208 χ2<span>normal wobble up to 146.3°</span></div><div class="track"><b class="wob clip" style="width:100.00%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:10.44%" title="5XH3-A vs 5XFZ: 4.7°"></i><i class="pt bd" style="left:23.33%" title="7XTW-A vs 5XFZ: 10.5°"></i><i class="pt bd" style="left:20.89%" title="9M8I-A vs 9M8H: 9.4°"></i><i class="pt bd" style="left:3.11%" title="9M8I-B vs 9M8H: 1.4°"></i></div></div><div class="drow"><div class="dlab">His237 χ1<span>normal wobble up to 8.3°</span></div><div class="track"><b class="wob" style="width:18.44%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:0.44%" title="5XH3-A vs 5XFZ: 0.2°"></i><i class="pt bd" style="left:6.00%" title="7XTW-A vs 5XFZ: 2.7°"></i><i class="pt bd" style="left:12.44%" title="9M8I-A vs 9M8H: 5.6°"></i><i class="pt bd" style="left:4.00%" title="9M8I-B vs 9M8H: 1.8°"></i></div></div><div class="drow"><div class="dlab">His237 χ2<span>normal wobble up to 11.4°</span></div><div class="track"><b class="wob" style="width:25.33%"></b><b class="cut" style="left:88.89%"></b><i class="pt bd" style="left:6.00%" title="5XH3-A vs 5XFZ: 2.7°"></i><i class="pt bd" style="left:14.44%" title="7XTW-A vs 5XFZ: 6.5°"></i><i class="pt bd" style="left:3.11%" title="9M8I-A vs 9M8H: 1.4°"></i><i class="pt bd" style="left:6.00%" title="9M8I-B vs 9M8H: 2.7°"></i></div></div><div class="axis"><span style="left:0.00%">0°</span><span style="left:22.22%">10°</span><span style="left:44.44%">20°</span><span style="left:66.67%">30°</span><span style="left:88.89%">40°</span></div></div>
+    <div class="legend"><span class="key"><i class="pt bd" style="position:static;transform:none"></i>A bound chain vs its control</span><span class="key"><b class="wob"></b>Normal wobble between unbound crystals</span><span class="key"><b class="cut"></b>40°, the cut-off for "same position"</span></div>
+    <figcaption><b>Figure 1.</b> How far each groove angle moves when PETase binds, against its control (5XFZ for 5XH3 and 7XTW; 9M8H for 9M8I). Each green dot is one bound chain. The striped bands for Trp185 χ2 and Ile208 χ2 run past the edge: those angles vary by up to 159.2° and 146.3° between unbound crystals (sections 5 and 7).</figcaption>
+  </figure>
+  <ul class="findings">
+    <li><b>Every groove side chain stays in the same position.</b> The largest shift is 18.9° (Met161 χ1, 9M8I-A vs 9M8H), far below the 40° that would count as a new position.</li>
+    <li><b>No shift is bigger than the normal wobble between unbound crystals.</b> That holds for all 52. For Trp185 χ2 and Ile208 χ2, the normal wobble is huge because unbound crystals already disagree there, so this comparison says little. The useful test for those two is the 40° cut-off, and their largest shift on binding is 10.5°.</li>
+    <li><b>Binding doesn't stand out from the rest of the protein either.</b> Across the whole protein, 96.1–98.3% of side chains keep their χ1 position between a bound chain and its control, about the same as two unbound crystals agree on average (95.5% in my side-chain study).</li>
+    <li><b>What this test can't see.</b> The yardstick is the normal variation between unbound crystals from different labs, so a real change smaller than that (about 7° to 23°, depending on the angle) would go unnoticed. The result is "no change bigger than crystal-to-crystal noise", not "no change at all".</li>
+  </ul>
+  <div class="tablebox" style="margin-top:14px"><table id="angles"><thead><tr><th class="l">Angle</th><th>5XFZ<br>unbound</th><th>5XH3<br>bound</th><th>7XTW<br>bound</th><th>9M8H<br>unbound</th><th>9M8I-A<br>bound</th><th>9M8I-B<br>bound</th><th>Alpha&shy;Fold</th></tr></thead><tbody><tr><td class='l'>Tyr87 χ1</td><td>−159°</td><td>−164°</td><td>−160°</td><td>−167°</td><td>−166°</td><td>−162°</td><td>−165°</td></tr><tr><td class='l'>Tyr87 χ2</td><td>57°</td><td>68°</td><td>69°</td><td>71°</td><td>75°</td><td>74°</td><td>−110°</td></tr><tr><td class='l'>Thr88 χ1</td><td>78°</td><td>81°</td><td>80°</td><td>78°</td><td>70°</td><td>68°</td><td>75°</td></tr><tr><td class='l'>Trp159 χ1</td><td>176°</td><td>175°</td><td>176°</td><td>174°</td><td>179°</td><td>−179°</td><td>175°</td></tr><tr><td class='l'>Trp159 χ2</td><td>42°</td><td>39°</td><td>38°</td><td>36°</td><td>33°</td><td>31°</td><td>45°</td></tr><tr><td class='l'>Met161 χ1</td><td>−82°</td><td>−76°</td><td>−80°</td><td>−62°</td><td>−81°</td><td>−75°</td><td>−72°</td></tr><tr><td class='l'>Met161 χ2</td><td>−176°</td><td>−175°</td><td>−175°</td><td>−171°</td><td>−166°</td><td>−162°</td><td>−173°</td></tr><tr><td class='l'>Trp185 χ1</td><td>−178°</td><td>179°</td><td>179°</td><td>−174°</td><td>−180°</td><td>179°</td><td>−173°</td></tr><tr><td class='l'>Trp185 χ2</td><td>84°</td><td>85°</td><td>89°</td><td>85°</td><td>91°</td><td>91°</td><td>92°</td></tr><tr><td class='l'>Ile208 χ1</td><td>−64°</td><td>−60°</td><td>−66°</td><td>−59°</td><td>−50°</td><td>−53°</td><td>−55°</td></tr><tr><td class='l'>Ile208 χ2</td><td>−72°</td><td>−76°</td><td>−61°</td><td>−60°</td><td>−69°</td><td>−61°</td><td>−60°</td></tr><tr><td class='l'>His237 χ1</td><td>−175°</td><td>−175°</td><td>−172°</td><td>−175°</td><td>−169°</td><td>−173°</td><td>−169°</td></tr><tr><td class='l'>His237 χ2</td><td>57°</td><td>54°</td><td>51°</td><td>54°</td><td>52°</td><td>56°</td><td>53°</td></tr></tbody></table></div>
+  <figcaption><b>Table 2.</b> Groove side-chain angles in each structure. Tyr χ2 repeats every 180° (the ring looks the same turned over), so AlphaFold's Tyr87 χ2 of −110° is the same position as about 70°.</figcaption>
+
+  <h2 id="s5"><span class="n">5</span>Trp185 stays at its usual angle</h2>
+  <figure>
+    <div class="chartbox" role="img" aria-label="Trp185 chi2 angles: unbound crystals cluster near 90 degrees with a few elsewhere; all bound chains and both predictions sit near 90 degrees."><div class="drow"><div class="dlab">Unbound wild-type crystals<span>28 conformations, 26 chains</span></div><div class="track"><i class="pt lab" style="left:55.75%" title="5XG0-A: 21°"></i><i class="pt lab" style="left:72.06%" title="5XG0-B: 79°"></i><i class="pt lab" style="left:81.42%" title="5XG0-C: 113°"></i><i class="pt lab" style="left:81.03%" title="5XJH-A: 112°"></i><i class="pt lab" style="left:74.81%" title="6ANE-A: 89°"></i><i class="pt lab" style="left:76.19%" title="6ANE-B: 94°"></i><i class="pt lab" style="left:62.14%" title="6ANE-B: 44°"></i><i class="pt lab" style="left:24.39%" title="6ANE-C: −92°"></i><i class="pt lab" style="left:36.14%" title="6ANE-C: −50°"></i><i class="pt lab" style="left:75.11%" title="6EQD-A: 90°"></i><i class="pt lab" style="left:75.03%" title="6EQD-B: 90°"></i><i class="pt lab" style="left:74.67%" title="6EQD-C: 89°"></i><i class="pt lab" style="left:74.56%" title="6EQE-A: 88°"></i><i class="pt lab" style="left:74.69%" title="6EQF-A: 89°"></i><i class="pt lab" style="left:80.17%" title="6EQG-A: 109°"></i><i class="pt lab" style="left:62.28%" title="6EQG-B: 44°"></i><i class="pt lab" style="left:75.61%" title="6EQG-C: 92°"></i><i class="pt lab" style="left:74.81%" title="6EQH-A: 89°"></i><i class="pt lab" style="left:75.14%" title="6EQH-B: 90°"></i><i class="pt lab" style="left:74.39%" title="6EQH-C: 88°"></i><i class="pt lab" style="left:73.67%" title="6ILW-A: 85°"></i><i class="pt lab" style="left:81.03%" title="6QGC-A: 112°"></i><i class="pt lab" style="left:74.94%" title="6QGC-B: 90°"></i><i class="pt lab" style="left:82.81%" title="6QGC-C: 118°"></i><i class="pt lab" style="left:74.22%" title="6QGC-D: 87°"></i><i class="pt lab" style="left:75.11%" title="8GU4-A: 90°"></i><i class="pt lab" style="left:75.11%" title="8GU5-A: 90°"></i><i class="pt lab" style="left:73.56%" title="9M8H-A: 85°"></i></div></div><div class="drow"><div class="dlab">Unbound controls<span>5XFZ (large dots), 5XFY, 9M8H</span></div><div class="track"><i class="pt lab big" style="left:73.44%" title="5XFZ-A conformation 1: 84°"></i><i class="pt lab big" style="left:41.06%" title="5XFZ-A conformation 2: −32°"></i><i class="pt lab" style="left:73.64%" title="5XFY-A: 85°"></i><i class="pt lab" style="left:73.56%" title="9M8H-A: 85°"></i></div></div><div class="drow"><div class="dlab">Bound<span>5XH3, 7XTW, 9M8I ×2 (large); 5XH2 small</span></div><div class="track"><i class="pt bd big" style="left:73.72%" title="5XH3-A: 85°"></i><i class="pt bd big" style="left:74.78%" title="7XTW-A: 89°"></i><i class="pt bd big" style="left:75.25%" title="9M8I-A: 91°"></i><i class="pt bd big" style="left:75.22%" title="9M8I-B: 91°"></i><i class="pt bd" style="left:74.03%" title="5XH2-A (p-nitrophenol): 86°"></i></div></div><div class="drow"><div class="dlab">Predictions<span>AlphaFold (blue), ESMFold (grey)</span></div><div class="track"><i class="pt af big" style="left:75.61%" title="AlphaFold: 92°"></i><i class="pt esm big" style="left:75.25%" title="ESMFold: 91°"></i></div></div><div class="axis"><span style="left:0.00%">−180°</span><span style="left:25.00%">−90°</span><span style="left:50.00%">0°</span><span style="left:75.00%">90°</span><span style="left:100.00%">180°</span></div></div>
+    <figcaption><b>Figure 2.</b> Trp185's χ2, the angle that sets which way its flat ring faces into the groove. Orange: unbound crystals. Green: bound. Blue and grey: predictions.</figcaption>
+  </figure>
+  <ul class="findings">
+    <li><b>All 4 bound chains have Trp185 at its most common angle</b>, 85° to 91°. In the unbound crystals, 4 of 26 chains have it somewhere else at least part of the time.</li>
+    <li><b>The unbound positions fall into groups.</b> Han et al. describe three Trp156 conformers in their unbound structure 5XG0, only one of which suits HEMT [5]. Here 5XG0's three chains measure 21°, 79°, 113°. Across all the unbound chains, the angles form a main cluster (18 of 28 conformations, 79° to 94°), a second cluster (5, 109° to 118°) and a few strays. Every bound chain sits in the main cluster. The matched control 5XFZ does too, but it also models a second position (−32°), which its bound partners 5XH3 and 7XTW don't.</li>
+    <li><b>Could that be luck?</b> If bound chains behaved like unbound ones, all 4 would land in the main cluster (75–100°, where 17 of 26 unbound chains stay) about <b>18%</b> of the time (14–18% for nearby cut-offs), or 51% with a cruder 40° bin. I chose the cluster boundary after seeing the data, and the bound chains aren't independent (the two 9M8I chains share a crystal; 5XH3 and 7XTW share a crystal form), so the real figure is probably higher.</li>
+    <li><b>Verdict: a hint, not a result.</b> Binding may favour one Trp185 conformer, as Han et al. proposed [5], but four structures can't show it.</li>
+  </ul>
+
+  <h2 id="s6"><span class="n">6</span>AlphaFold's prediction matches the bound groove</h2>
+  <p>AlphaFold's groove angles are within 16.6° of every bound chain (largest at Ile208 χ2), and ESMFold's within 28.7°. AlphaFold doesn't model the ligand, so it isn't predicting a bound shape on purpose. But two cautions apply. AlphaFold was trained on PDB structures released before May 2018 [11], which include 5XH3 and its unbound partners, and it is known to partly "remember" the conformations most common in the PDB [9]. Across many proteins it lands on the bound (holo) form about 70% of the time [10]. Here the bound and unbound grooves are the same shape, so any good prediction of either one matches both. For PETase, a prediction of the empty enzyme is a fair model of the groove that grips the plastic, at least for these small molecules. That this would hold for enzymes AlphaFold hasn't seen is not tested here.</p>
+
+  <h2 id="s7"><span class="n">7</span>Two traps when choosing controls</h2>
+  <ul class="findings">
+    <li><b>Ile208 χ2 depends on the crystal, not on binding.</b> In the unbound wild-type crystals it splits: 11 chains near −60° and 14 near 180°, plus 1 elsewhere. The 180° group comes from 6ANE (all 3 chains), 6EQD (all 3 chains), 6EQG (all 3 chains), 6EQH (all 3 chains), 6QGC (2 of 4 chains). All bound chains (−76° to −61°) and their controls are in the −60° group, so comparing bound structures with the wrong unbound crystals would wrongly suggest a big change.</li>
+    <li><b>The control matters.</b> Against 5XFY, a control made years earlier in a different crystal form, 9M8I shows larger-than-normal shifts at Thr88 χ1 (10.8°), Trp159 χ2 (10.7°), Ile208 χ1 (20.6°). Against 9M8H, released alongside it, the same angles shift only 7.8°, 3.5°, 9.2°. These differences follow where the crystal came from, not the bound molecule. One possible reason: Han et al. found that in their wild-type and S160A crystals (5XG0, 5XFY), Arg132 from a neighbouring molecule reaches into the groove, which is why they made R132G to get any bound structure [5].</li>
+  </ul>
+
+  <h2 id="s8"><span class="n">8</span>How this fits published work</h2>
+  <p>I checked these results against the literature with PubMed and Consensus searches. They mostly agree, and one paper adds a caution.</p>
+  <ul class="findings">
+    <li><b>Same groove, same contacts.</b> Han et al. list the residues around HEMT as Tyr58, Trp130, Ala131, Met132, Trp156, Ile179 and His208 [5]: the same groove as here (Tyr87, Trp159, Ala160, Met161, Trp185, Ile208, His237 in UniProt numbering). They describe HEMT's ring as T-stacked against Trp156, and a 2026 simulation study singles out Tyr87 and Met161 as holding a PET dimer in place [8].</li>
+    <li><b>The wobble is known, and so is the idea that binding picks one conformer.</b> Han et al. proposed that Trp156 wobbles in the empty enzyme and that one conformer favours binding [5,7]. What this study adds is a count across 26 unbound chains, and an estimate of how easily that pattern could arise by chance (section 5). Their p-nitrophenol complex fits too: they report the small molecule turning to stack face-on with Trp156, while here its Trp185 angle (86°) matches HEMT's. The ligand moves, the tryptophan doesn't.</li>
+    <li><b>A caution: frozen isn't rigid.</b> A 2024 reaction-path simulation found that Trp185's flexibility helps the reaction itself, and explains why mutations that restrict it lower activity [6]. Simulations also show PETase's active site is more flexible at room temperature than in heat-loving relatives [12]. So "the groove is already formed" describes where these side chains sit when a molecule is bound, not that they stay still while the enzyme works.</li>
+  </ul>
+
+  <h2 id="s9"><span class="n">9</span>Limitations</h2>
+  <ul class="findings">
+    <li><b>Very few structures.</b> 4 bound chains from 3 crystal structures, two of them from one crystal. Enough to see that nothing moves much, not enough for statistics.</li>
+    <li><b>Small look-alikes, not real plastic.</b> A long PET chain, or the solid surface of a plastic bottle, could push the groove in ways these small molecules don't.</li>
+    <li><b>Mutant enzymes.</b> Every bound structure has S160A, and most have R132G. The controls share them, so the comparison is fair, but strictly the result is for these mutants.</li>
+    <li><b>Crystals are snapshots.</b> Each shows one frozen state. Brief movements during binding, the reaction and release wouldn't show up, and simulations suggest Trp185 does move during the reaction [6].</li>
+    <li><b>"Unbound" isn't always empty.</b> In some unbound crystal forms a neighbouring molecule's Arg132 sits in the groove [5]. That could widen the normal wobble used as the yardstick in section 4. The main controls (5XFZ, R132G) avoid this.</li>
+    <li><b>9M8I is less precise.</b> Its resolution is lower (2.49 Å), and it is in a different crystal form from both its controls.</li>
+  </ul>
+
+  <h2>Data and code</h2>
+  <p>Bound structures 5XH3, 7XTW, 9M8I and 5XH2; unbound controls 5XFZ, 5XFY and 9M8H; and the 26 unbound wild-type chains from my side-chain study, all from the RCSB Protein Data Bank [2], with their wwPDB validation reports [3]. Predictions: the AlphaFold Database model and an ESMFold prediction [4]. Code: <span class="mono">find_bound.py</span>, <span class="mono">ligand_contacts.py</span>, <span class="mono">bound.py</span> and <span class="mono">build_page.py</span>, plain Python with no extra packages. Every number on this page is generated from their output, except the resolutions and crystal forms in Table 1, which come from the RCSB entries.</p>
+  <ol class="refs">
+    <li>Niyazi R. <a href="https://rayyanniyazi.github.io/petase-alphafold-study/">How well does AlphaFold know a plastic-eating enzyme?</a> (first study, November 2026).</li>
+    <li>RCSB Protein Data Bank entries <a href="https://www.rcsb.org/structure/5XH3">5XH3</a>, <a href="https://www.rcsb.org/structure/7XTW">7XTW</a>, <a href="https://www.rcsb.org/structure/9M8I">9M8I</a>, <a href="https://www.rcsb.org/structure/5XH2">5XH2</a>, <a href="https://www.rcsb.org/structure/5XFZ">5XFZ</a>, <a href="https://www.rcsb.org/structure/5XFY">5XFY</a>, <a href="https://www.rcsb.org/structure/9M8H">9M8H</a>. Each entry page lists the paper that reported it.</li>
+    <li>wwPDB validation reports, <a href="https://www.wwpdb.org/validation/validation-reports">wwpdb.org</a>.</li>
+    <li>AlphaFold Protein Structure Database, <a href="https://alphafold.ebi.ac.uk/entry/A0A0K8P6T7">entry A0A0K8P6T7</a>; ESM Metagenomic Atlas, <a href="https://esmatlas.com/">esmatlas.com</a>.</li>
+    <li>Han X, et al. Structural insight into catalytic mechanism of PET hydrolase. <i>Nat Commun</i> 8, 2106 (2017). <a href="https://doi.org/10.1038/s41467-017-02255-z">doi:10.1038/s41467-017-02255-z</a> (5XH3, 5XH2, 5XFZ, 5XFY, 5XG0)</li>
+    <li>Burgin T, et al. The reaction mechanism of the <i>Ideonella sakaiensis</i> PETase enzyme. <i>Commun Chem</i> 7, 65 (2024). <a href="https://doi.org/10.1038/s42004-024-01154-x">doi:10.1038/s42004-024-01154-x</a></li>
+    <li>Chen CC, et al. Structural studies reveal the molecular mechanism of PETase. <i>FEBS J</i> 285, 3717–3723 (2018). <a href="https://doi.org/10.1111/febs.14612">doi:10.1111/febs.14612</a></li>
+    <li>Karaoli A, et al. Molecular dynamics simulations of temperature-dependent PET binding in PETase, ThermoPETase, and FAST-PETase. <i>RSC Adv</i> 16, 16050–16068 (2026). <a href="https://doi.org/10.1039/d6ra00343e">doi:10.1039/d6ra00343e</a></li>
+    <li>Lazou M, et al. Predicting multiple conformations of ligand binding sites in proteins suggests that AlphaFold2 may remember too much. <i>PNAS</i> 121, e2412719121 (2024). <a href="https://doi.org/10.1073/pnas.2412719121">doi:10.1073/pnas.2412719121</a></li>
+    <li>Saldaño T, et al. Impact of protein conformational diversity on AlphaFold predictions. <i>Bioinformatics</i> 38, 2742–2748 (2022). <a href="https://doi.org/10.1093/bioinformatics/btac202">doi:10.1093/bioinformatics/btac202</a></li>
+    <li>Jumper J, et al. Highly accurate protein structure prediction with AlphaFold. <i>Nature</i> 596, 583–589 (2021). <a href="https://doi.org/10.1038/s41586-021-03819-2">doi:10.1038/s41586-021-03819-2</a></li>
+    <li>Fecker T, et al. Active site flexibility as a hallmark for efficient PET degradation by <i>I. sakaiensis</i> PETase. <i>Biophys J</i> 114, 1302–1312 (2018). <a href="https://doi.org/10.1016/j.bpj.2018.02.005">doi:10.1016/j.bpj.2018.02.005</a></li>
+    <li>Yang Y, et al. Complete bio-degradation of poly(butylene adipate-co-terephthalate) via engineered cutinases. <i>Nat Commun</i> (2023). <a href="https://doi.org/10.1038/s41467-023-37374-3">doi:10.1038/s41467-023-37374-3</a> (7XTW)</li>
+    <li>Chek MF, et al. Enhancing the specificity of a thermostable PET hydrolase toward aromatic polyesters via <i>Piscinibacter sakaiensis</i> PETase-inspired mutations. <i>Int J Biol Macromol</i> (2025). <a href="https://doi.org/10.1016/j.ijbiomac.2025.149745">doi:10.1016/j.ijbiomac.2025.149745</a> (9M8I, 9M8H)</li>
+  </ol>
+  <p>Literature for section 8 was found with PubMed and Consensus searches.</p>
+  <footer>December 2026. Feedback welcome.</footer>
+</div>
+</body>
+</html>
