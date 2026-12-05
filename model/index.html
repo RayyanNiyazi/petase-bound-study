@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<style>html,body{margin:0}body{font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PETase Groove in 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Interactive 3D model of PETase holding a piece of PET, with unbound and AlphaFold side chains overlaid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE work: a guided tour for a reader who isn't a structural biologist, in the same series look as the write-ups
+   IDEA the molecular viewer on a lab screen, walked through like a demonstrator's five slides
+   PICTURE the live 3D groove, large, with the PET piece in it; each step changes what is overlaid
+   COLOUR cool paper white with cobalt; the viewer is a deep navy screen in both themes; amber PET, coral empty enzyme, sky-blue AlphaFold
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: title strip, then viewer (left, ~62%) beside the step list and its text; phone: title, viewer, steps, text */
+:root{color-scheme:light dark;--bg:light-dark(#f8f9fc,#0f1320);--panel:light-dark(#eef1f8,#161c2e);--ink:light-dark(#121726,#e8ecf6);--ink2:light-dark(#434b63,#c3cadb);--ink3:light-dark(#646d85,#98a1b8);--rule:light-dark(#d8deeb,#283250);--accent:light-dark(#2f54d6,#8fa8ff);--wash:light-dark(#e6ebfd,#1b2442);--screen:#0b1020}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:clamp(20px,3vw,40px) 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font:700 clamp(28px,4vw,44px)/1.08 "Space Grotesk","Segoe UI",sans-serif;letter-spacing:-.02em;margin:0 0 8px;max-width:22ch}
+.sub{color:var(--ink2);margin:0 0 20px;max-width:70ch}
+.sub a{color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+.stage{position:relative;background:var(--screen);border-radius:14px;overflow:hidden;height:min(72vh,640px);min-height:380px}
+#viewer{position:absolute;inset:0}
+.status{position:absolute;inset:0;display:grid;place-items:center;color:#c3cadb;font-size:15px;text-align:center;padding:24px}
+.status[hidden]{display:none}
+.key{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#e8ecf6;background:rgba(11,16,32,.8);padding:7px 10px;border-radius:8px;max-width:calc(100% - 24px);pointer-events:none}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.tools button{font:600 13px Inter,sans-serif;color:#e8ecf6;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 11px;min-height:36px;cursor:pointer}
+.tools button:hover{background:rgba(255,255,255,.18)}
+.tools button[aria-pressed=true]{background:#8fa8ff;color:#0b1020;border-color:#8fa8ff}
+.side{display:flex;flex-direction:column;gap:14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps button{width:100%;text-align:left;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font:600 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;min-height:48px;cursor:pointer}
+.steps button:hover{border-color:var(--accent)}
+.steps button b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--rule);font:700 13px "Space Grotesk",sans-serif;color:var(--ink2)}
+.steps button[aria-current=step]{background:var(--wash);border-color:var(--accent)}
+.steps button[aria-current=step] b{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.card h2{font:700 20px/1.25 "Space Grotesk",sans-serif;margin:0 0 8px}
+.card p{margin:0 0 10px;color:var(--ink2)}
+.card p:last-child{margin:0}
+.card b{color:var(--ink)}
+.nav{display:flex;gap:8px}
+.nav button{flex:1;font:600 14px Inter,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.nav button:hover:not(:disabled){border-color:var(--accent)}
+.nav button:disabled{opacity:.45;cursor:default}
+.hint{font-size:13px;color:var(--ink3);margin:0}
+.chart{margin:12px 0 8px;display:grid;gap:5px}
+.row{display:grid;grid-template-columns:7.4em minmax(0,1fr) 3.4em;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.row .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.track{position:relative;height:12px;background:var(--bg);border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;left:0}
+.track .zone{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.track .bar{top:2px;bottom:2px;background:var(--accent);border-radius:2px}
+.track .cut{width:0;border-left:1.5px dashed var(--ink3)}
+.legend{font-size:13px;color:var(--ink3);margin:0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.dial{display:block;width:100%;max-width:280px;margin:6px auto 2px}
+.dial text{font:13px Inter,sans-serif;fill:var(--ink2)}
+.refs{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}
+.refs li{margin-bottom:4px}
+@media (min-width:861px){.stage{position:sticky;top:12px}}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink3);max-width:90ch}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.stage{height:58vh;min-height:340px}.steps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media (max-width:520px){.steps button{font-size:14px;padding:8px 10px;min-height:44px}.key{font-size:12px}}
+</style>
+
+<div class="wrap">
+  <h1>PETase's groove, before and after it grabs PET</h1>
+  <p class="sub">This goes with my PETase bound-vs-unbound study. The question: when PETase grabs a piece of PET, do the side chains in its groove move to grip it, or are they already in place? The dark blue ribbon is PETase and the amber molecule is HEMT, a single unit of PET. Click through the five steps; the numbers sit next to each view. Drag to rotate, scroll or pinch to zoom.</p>
+
+  <div class="grid">
+    <div class="stage" id="stage">
+      <div id="viewer" aria-label="3D model of the PETase groove" role="img"></div>
+      <div class="status" id="status">Loading the structures…</div>
+      <div class="tools">
+        <button id="surf" type="button" aria-pressed="false">Surface</button>
+        <button id="spin" type="button" aria-pressed="false">Spin</button>
+        <button id="labels" type="button" aria-pressed="true">Labels</button>
+        <button id="reset" type="button">Reset view</button>
+      </div>
+      <div class="key" id="key"></div>
+    </div>
+
+    <div class="side">
+      <ol class="steps" id="steps"></ol>
+      <div class="card" id="card" aria-live="polite"></div>
+      <div class="nav"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div>
+      <p class="hint">Keyboard: left and right arrows change step.</p>
+    </div>
+  </div>
+
+  <p class="foot">Structures from the RCSB Protein Data Bank (5XH3, 7XTW, 9M8I, 5XFZ and 26 unbound wild-type chains) and the AlphaFold Database (A0A0K8P6T7). Each was lined up on 5XH3 by its backbone (gap <span data-k="rmsd"></span> Å). Residue numbers follow UniProt (subtract 29 for the numbering in the original papers, so Trp185 = Trp156). Structures by Han et al., Nat Commun 2017 (5XH3, 5XFZ); Yang et al., Nat Commun 2023 (7XTW); Chek et al., Int J Biol Macromol 2025 (9M8I). By Rayyan Niyazi. Built with AI tools.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/3dmol@2.0.3/build/3Dmol-min.js"></script>
+<script>
+{
+const GROOVE = [87, 88, 159, 160, 161, 185, 208, 237];
+const NAMES = {87: "Tyr87", 88: "Thr88", 159: "Trp159", 160: "Ala160", 161: "Met161", 185: "Trp185", 208: "Ile208", 237: "His237"};
+const COL = {bound: "#e8ecf6", pet: "#ffc247", unbound: "#ff7a59", af: "#5aa9ff", off: "#ff4f9a", mhet: "#b48cff", bhef: "#3fe0c2", ribbon: "#3d4a70", contact: "#ffffff"};
+const ELEM = {N: "#7d9bff", O: "#ff5d5d", S: "#ffe066"};
+const FILES = ["bound_5XH3.pdb", "lig_5XH3.pdb", "groove_5XFZ.pdb", "trp185_5XFZ_alt.pdb", "groove_AF.pdb", "trp185_unbound.pdb", "lig_7XTW.pdb", "lig_9M8I.pdb", "model_index.json", "facts.json"];
+
+const $ = id => document.getElementById(id);
+const status = $("status");
+let F = {}, idx = {}, viewer = null, M = {}, step = 0, labelsOn = true, spinning = false, surfOn = false, contact = null;
+const RING = ["CD1", "CD2", "NE1", "CE2", "CE3", "CZ2", "CZ3", "CH2"];
+
+const carbon = c => a => a.elem === "C" ? c : (ELEM[a.elem] || "#cccccc");
+const deg = v => String(Math.round(v)).replace("-", "−") + "°";
+
+const pct = (v, S) => Math.max(0, Math.min(v, S)) / S * 100;
+const angName = r => `${NAMES[+r.res.slice(1)]} χ${r.chi}`;
+
+// One row per side-chain angle: shaded zone = normal wobble, bar = measured value, dashed line = 40° cut-off
+function bars(rows, val, zone, S) {
+  return `<div class="chart">` + rows.map(r => {
+    const v = r[val], z = zone ? r[zone] : null;
+    const label = `${angName(r)}: ${v.toFixed(1)}°` + (z != null ? `, normal wobble up to ${z.toFixed(1)}°` : "");
+    return `<div class="row" role="img" aria-label="${label}"><span>${angName(r)}</span><span class="track">` +
+      (z != null ? `<i class="zone" style="width:${pct(z, S)}%"></i>` : "") +
+      `<i class="cut" style="left:${pct(40, S)}%"></i><i class="bar" style="width:${pct(v, S)}%"></i></span>` +
+      `<span class="num">${v.toFixed(1)}°</span></div>`;
+  }).join("") + `</div>`;
+}
+
+// Trp185 chi2 as a dial: 0° at the top, clockwise. Ticks = unbound conformations, dots = bound chains.
+function dial(f) {
+  const cx = 140, cy = 125, r = 74, rad = a => a * Math.PI / 180;
+  const at = (a, rr) => [cx + rr * Math.sin(rad(a)), cy - rr * Math.cos(rad(a))].map(v => v.toFixed(1));
+  let s = `<svg class="dial" viewBox="0 0 280 250" role="img" aria-label="Dial of Trp185 chi2 angles: ${f.trp_total} unbound conformations as ticks, ${f.trp_off} of them away from 90 degrees; all ${f.trp_bound.length} bound chains near 90 degrees">`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--rule)" stroke-width="1.5"/>`;
+  const [a1x, a1y] = at(50, r), [a2x, a2y] = at(130, r);
+  s += `<path d="M${a1x} ${a1y} A${r} ${r} 0 0 1 ${a2x} ${a2y}" fill="none" stroke="var(--wash)" stroke-width="16"/>`;
+  for (const [a, t] of [[0, "0°"], [90, "90°"], [180, "±180°"], [-90, "−90°"]]) {
+    const [x, y] = at(a, r + (a === 90 || a === -90 ? 46 : 32));
+    s += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${t}</text>`;
+  }
+  for (const t of idx.trp185_unbound) {
+    const [x1, y1] = at(t.chi2, r - 12), [x2, y2] = at(t.chi2, r + 4);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${t.off ? COL.off : COL.unbound}" stroke-width="${t.off ? 3 : 2}" stroke-linecap="round" opacity="${t.off ? 1 : .7}"/>`;
+  }
+  for (const b of f.trp_bound) {
+    const [x, y] = at(b.chi2, r + 17);
+    s += `<circle cx="${x}" cy="${y}" r="5" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>`;
+  }
+  s += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" style="font-weight:600;fill:var(--ink)">Trp185 χ2</text>`;
+  s += `<text x="${cx}" y="${cy + 14}" text-anchor="middle">${f.trp_total} unbound, ${f.trp_bound.length} bound</text></svg>`;
+  return s + `<p class="legend"><i style="background:${COL.unbound}"></i>unbound, near 90° <i style="background:${COL.off}"></i>unbound, elsewhere <i style="background:var(--accent);border-radius:50%"></i>bound. Shaded arc: within 40° of 90°.</p>`;
+}
+
+const STEPS = [
+  {t: "Where PET sits", key: [["bound", "PETase side chains"], ["pet", "HEMT, one PET unit"], ["contact", "Closest contact"]],
+   show: {contact: true}, focus: GROOVE,
+   html: f => `<p>This is PETase holding <b>HEMT</b> (amber), a tiny piece of PET with its ends capped off. It comes from a structure Han et al. solved in 2017 (5XH3). The molecule sits in a shallow groove on the enzyme's surface.</p><p>The seven labelled side chains line that groove. Each one can twist around its bonds, and those twists (called <b>χ angles</b>) are what I compared. Ala160 would normally be Ser160, the part that actually cuts PET. The researchers swapped it so the enzyme would hold on without cutting.</p><p>The dashed line shows how close HEMT gets to Trp185's ring: <b>${f.dist} Å</b>, close enough to touch.</p>`},
+  {t: "Empty vs holding PET", key: [["bound", "Holding HEMT (5XH3)"], ["unbound", "Empty (5XFZ)"], ["pet", "HEMT"]],
+   show: {unbound: true}, focus: GROOVE,
+   html: f => `<p>The coral sticks are the same enzyme with nothing in the groove (5XFZ, made by the same team with the same mutations). They sit almost exactly on top of the white ones.</p><p>For each angle, I measured how much it changes when the molecule binds. Then I compared that with how much the same angle normally varies between empty crystals (the shaded zone). Every bar stays inside its zone. The biggest change is <b>${f.max_shift}°</b>, which is within ordinary crystal-to-crystal noise. So binding doesn't reshape the groove by more than that noise, which here is about 7° to 23° depending on the angle.</p>` +
+     bars(f.rows, "shift", "wobble", 60) +
+     `<p class="legend"><i style="background:var(--accent)"></i>change on binding <i style="background:color-mix(in srgb,var(--accent) 24%,transparent)"></i>normal variation between empty crystals. Dashed line: 40°. Trp185 χ2 and Ile208 χ2 vary so much between empty crystals (159° and 146°) that their zones run off the edge.</p>`},
+  {t: "The tryptophan that wobbles", key: [["bound", "Trp185 holding HEMT"], ["unbound", "Empty, near 90°"], ["off", "Empty, elsewhere"], ["pet", "HEMT"]],
+   show: {wobble: true, onlyTrp: true}, focus: [185],
+   html: f => `<p>Trp185 is the side chain the plastic rests against, and its ring can flip between positions. In 3D you're seeing all <b>${f.trp_total}</b> ring positions from the 26 empty crystals. The ${f.trp_off} pink ones point somewhere else: ${f.trp_off_list.join(", ").replace(/-(\d)/g, "−$1")}.</p>` + dial(f) +
+     `<p>In all <b>${f.bound_chains - f.bound_off} of ${f.bound_chains}</b> chains holding a molecule, the ring sits near 90°, right next to the PET piece. So does binding lock it in place? Maybe. If binding did nothing, all four would still land within 40° of 90° about ${Math.round(f.chance * 100)}% of the time.</p><p>Looking closer, that 40° range holds two groups, around 90° and around 112°, and every bound chain is in the 90° group. Counting just that group, the odds of this happening by chance fall to about <b>${Math.round(f.chance_tight * 100)}%</b>. That fits what Han et al. suggested in 2017. But I picked that group after looking at the data, so I'm treating it as a hint, not proof.</p>`},
+  {t: "What AlphaFold predicted", key: [["bound", "Holding HEMT (5XH3)"], ["af", "AlphaFold"], ["pet", "HEMT"]],
+   show: {af: true}, focus: GROOVE,
+   html: f => `<p>The blue sticks are <b>AlphaFold's prediction</b>. It only gets the protein's sequence, with no plastic, and it still lands close to the bound shape. Each bar is its biggest miss for one angle against the four bound chains. The largest is <b>${f.af_max}°</b>, well under 40°.</p>` +
+     bars(f.rows, "af", null, 40) +
+     `<p>That fits a groove that barely changes: get the empty shape right and you're close to the gripping shape too. One caveat: AlphaFold was trained on these 2017 structures, so it may partly be remembering them.</p>`},
+  {t: "Where the other molecules sit", key: [["pet", "HEMT (5XH3)"], ["mhet", "MHET (7XTW)"], ["bhef", "BHEF (9M8I)"]],
+   show: {ligs: true}, focus: GROOVE,
+   html: f => `<p>Here are three molecules from three separate experiments, all lined up on the same enzyme:</p><ul><li><b>HEMT</b>, a piece of PET.</li><li><b>MHET</b>, what's left after PETase cuts PET.</li><li><b>BHEF</b>, a piece of PEF, a plant-based plastic similar to PET.</li></ul><p>They all end up in the same spot, and every one of them touches Trp185. Each also fits its experimental data well (real-space correlation 0.87–0.99, where 1 is a perfect fit).</p>` +
+     `<ol class="refs"><li>HEMT, 5XH3: Han et al., Nat Commun 2017</li><li>MHET, 7XTW: Yang et al., Nat Commun 2023</li><li>BHEF, 9M8I: Chek et al., Int J Biol Macromol 2025</li></ol>`}
+];
+
+function key(items) {
+  $("key").innerHTML = items.map(([c, t]) => `<span><i style="background:${COL[c]}"></i>${t}</span>`).join("");
+}
+
+function draw() {
+  const s = STEPS[step].show;
+  viewer.removeAllLabels();
+  viewer.removeAllShapes();
+  viewer.setStyle({}, {});
+  if (s.contact && contact) viewer.addCylinder({start: contact[0], end: contact[1], radius: 0.07, color: COL.contact, dashed: true, fromCap: 1, toCap: 1});
+  viewer.setStyle({model: M.bound}, {cartoon: {color: COL.ribbon, opacity: 0.8, thickness: 0.3}});
+  viewer.addStyle({model: M.bound, resi: s.onlyTrp ? [185] : GROOVE}, {stick: {radius: s.onlyTrp ? 0.24 : 0.2, colorfunc: carbon(COL.bound)}});
+  viewer.setStyle({model: M.pet}, {stick: {radius: 0.26, colorfunc: carbon(COL.pet)}});
+  if (s.unbound) {
+    viewer.setStyle({model: M.unbound}, {stick: {radius: 0.16, colorfunc: carbon(COL.unbound)}});
+    viewer.setStyle({model: M.alt}, {stick: {radius: 0.12, colorfunc: carbon(COL.unbound), opacity: 0.6}});
+  }
+  if (s.af) viewer.setStyle({model: M.af}, {stick: {radius: 0.16, colorfunc: carbon(COL.af)}});
+  if (s.wobble) {
+    const off = idx.trp185_unbound.filter(t => t.off).map(t => t.chain);
+    const on = idx.trp185_unbound.filter(t => !t.off).map(t => t.chain);
+    viewer.setStyle({model: M.wob, chain: on}, {stick: {radius: 0.1, colorfunc: carbon(COL.unbound), opacity: 0.55}});
+    viewer.setStyle({model: M.wob, chain: off}, {stick: {radius: 0.15, colorfunc: carbon(COL.off)}});
+  }
+  if (s.ligs) {
+    viewer.setStyle({model: M.mhet}, {stick: {radius: 0.2, colorfunc: carbon(COL.mhet)}});
+    viewer.setStyle({model: M.bhef}, {stick: {radius: 0.2, colorfunc: carbon(COL.bhef)}});
+  }
+  if (labelsOn) {
+    const which = s.wobble ? [185] : GROOVE;
+    for (const r of which) {
+      const at = M.bound.selectedAtoms({resi: r}).find(a => ["CZ2", "OH", "OG1", "CE", "CD1", "NE2", "CB"].includes(a.atom)) || M.bound.selectedAtoms({resi: r, atom: "CA"})[0];
+      if (at) viewer.addLabel(NAMES[r], {position: {x: at.x, y: at.y, z: at.z}, fontSize: 13, fontColor: "#ffffff", backgroundColor: "#0b1020", backgroundOpacity: 0.75, borderRadius: 4, inFront: true, alignment: "center", screenOffset: {x: r === 161 ? 26 : 0, y: r === 161 ? -18 : 0}});
+    }
+  }
+  key(STEPS[step].key);
+  viewer.render();
+}
+
+function focus(resis) {
+  viewer.zoomTo({model: M.bound, resi: resis.length === 1 ? [185, 160, 161, 87] : resis});
+  viewer.zoom(0.85);
+  viewer.render();
+}
+
+function go(i, refocus = true) {
+  step = Math.max(0, Math.min(STEPS.length - 1, i));
+  document.querySelectorAll("#steps button").forEach((b, k) => b.setAttribute("aria-current", k === step ? "step" : "false"));
+  $("card").innerHTML = `<h2>${STEPS[step].t}</h2>` + (F.rows ? STEPS[step].html(F) : `<p>Loading the data…</p>`);
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === STEPS.length - 1;
+  if (viewer) { draw(); if (refocus) focus(STEPS[step].focus); }
+}
+
+$("steps").innerHTML = STEPS.map((s, i) => `<li><button type="button" data-i="${i}"><b>${i + 1}</b><span>${s.t}</span></button></li>`).join("");
+$("steps").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+$("prev").addEventListener("click", () => go(step - 1));
+$("next").addEventListener("click", () => go(step + 1));
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea")) return;
+  if (e.key === "ArrowRight") go(step + 1);
+  if (e.key === "ArrowLeft") go(step - 1);
+});
+$("reset").addEventListener("click", () => viewer && focus(STEPS[step].focus));
+$("labels").addEventListener("click", e => { labelsOn = !labelsOn; e.currentTarget.setAttribute("aria-pressed", labelsOn); viewer && draw(); });
+$("surf").addEventListener("click", e => {
+  if (!viewer) return;
+  surfOn = !surfOn; e.currentTarget.setAttribute("aria-pressed", surfOn);
+  viewer.removeAllSurfaces();
+  if (surfOn) viewer.addSurface($3Dmol.SurfaceType.MS, {opacity: 0.38, color: "#8e9cc4"}, {model: M.bound});
+  viewer.render();
+});
+$("spin").addEventListener("click", e => {
+  if (!viewer) return;
+  spinning = !spinning; e.currentTarget.setAttribute("aria-pressed", spinning);
+  viewer.spin(spinning ? "y" : false, 0.6);
+});
+
+async function load() {
+  try {
+    const texts = await Promise.all(FILES.map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.text(); })));
+    const T = Object.fromEntries(FILES.map((f, i) => [f, texts[i]]));
+    F = JSON.parse(T["facts.json"]); idx = JSON.parse(T["model_index.json"]);
+    document.querySelectorAll("[data-k=rmsd]").forEach(el => el.textContent = `${F.rmsd_min}–${F.rmsd_max}`);
+    if (!window.$3Dmol) throw new Error("viewer library");
+    viewer = $3Dmol.createViewer($("viewer"), {backgroundColor: "#0b1020", antialias: true});
+    M.bound = viewer.addModel(T["bound_5XH3.pdb"], "pdb");
+    M.pet = viewer.addModel(T["lig_5XH3.pdb"], "pdb");
+    M.unbound = viewer.addModel(T["groove_5XFZ.pdb"], "pdb");
+    M.alt = viewer.addModel(T["trp185_5XFZ_alt.pdb"], "pdb");
+    M.af = viewer.addModel(T["groove_AF.pdb"], "pdb");
+    M.wob = viewer.addModel(T["trp185_unbound.pdb"], "pdb");
+    M.mhet = viewer.addModel(T["lig_7XTW.pdb"], "pdb");
+    M.bhef = viewer.addModel(T["lig_9M8I.pdb"], "pdb");
+    // Closest HEMT atom to Trp185's ring (both from 5XH3, so no superposition is involved)
+    let best = Infinity;
+    for (const a of M.pet.selectedAtoms({})) for (const b of M.bound.selectedAtoms({resi: 185, atom: RING})) {
+      const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      if (d < best) { best = d; contact = [{x: a.x, y: a.y, z: a.z}, {x: b.x, y: b.y, z: b.z}]; }
+    }
+    F.dist = best.toFixed(1);
+    status.hidden = true;
+    go(step);
+    const ro = new ResizeObserver(() => { viewer.resize(); viewer.render(); });
+    ro.observe($("stage"));
+  } catch (err) {
+    status.textContent = "The 3D model couldn't load (" + err.message + "). Try reloading the page.";
+    go(step, false);
+  }
+}
+go(0, false);
+load();
+}
+</script>
+
+</html>

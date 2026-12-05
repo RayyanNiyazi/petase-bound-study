@@ -1,0 +1,135 @@
+{
+ "max_shift": 18.9,
+ "n_shifts": 52,
+ "af_max": 16.6,
+ "trp_off": 5,
+ "trp_total": 28,
+ "bound_chains": 4,
+ "bound_off": 0,
+ "chance": 0.51,
+ "chance_tight": 0.183,
+ "rmsd_max": 0.36,
+ "rmsd_min": 0.11,
+ "trp_5xfz": [
+  84,
+  -32
+ ],
+ "trp_off_list": [
+  "5XG0-A 21\u00b0",
+  "6ANE-B 44\u00b0",
+  "6ANE-C -92\u00b0",
+  "6ANE-C -50\u00b0",
+  "6EQG-B 44\u00b0"
+ ],
+ "rows": [
+  {
+   "res": "Y87",
+   "chi": 1,
+   "shift": 5.3,
+   "wobble": 11.9,
+   "af": 5.3
+  },
+  {
+   "res": "Y87",
+   "chi": 2,
+   "shift": 12.6,
+   "wobble": 13.8,
+   "af": 4.5
+  },
+  {
+   "res": "T88",
+   "chi": 1,
+   "shift": 9.2,
+   "wobble": 9.7,
+   "af": 6.5
+  },
+  {
+   "res": "W159",
+   "chi": 1,
+   "shift": 6.5,
+   "wobble": 7.1,
+   "af": 5.3
+  },
+  {
+   "res": "W159",
+   "chi": 2,
+   "shift": 4.9,
+   "wobble": 6.5,
+   "af": 13.9
+  },
+  {
+   "res": "M161",
+   "chi": 1,
+   "shift": 18.9,
+   "wobble": 23.0,
+   "af": 9.2
+  },
+  {
+   "res": "M161",
+   "chi": 2,
+   "shift": 9.4,
+   "wobble": 14.0,
+   "af": 11.9
+  },
+  {
+   "res": "W185",
+   "chi": 1,
+   "shift": 7.2,
+   "wobble": 10.4,
+   "af": 7.8
+  },
+  {
+   "res": "W185",
+   "chi": 2,
+   "shift": 6.1,
+   "wobble": 159.2,
+   "af": 6.8
+  },
+  {
+   "res": "I208",
+   "chi": 1,
+   "shift": 9.2,
+   "wobble": 15.7,
+   "af": 10.7
+  },
+  {
+   "res": "I208",
+   "chi": 2,
+   "shift": 10.5,
+   "wobble": 146.3,
+   "af": 16.6
+  },
+  {
+   "res": "H237",
+   "chi": 1,
+   "shift": 5.6,
+   "wobble": 8.3,
+   "af": 5.6
+  },
+  {
+   "res": "H237",
+   "chi": 2,
+   "shift": 6.5,
+   "wobble": 11.4,
+   "af": 2.9
+  }
+ ],
+ "trp_bound": [
+  {
+   "chain": "5XH3-A",
+   "chi2": 85.4
+  },
+  {
+   "chain": "7XTW-A",
+   "chi2": 89.2
+  },
+  {
+   "chain": "9M8I-A",
+   "chi2": 90.9
+  },
+  {
+   "chain": "9M8I-B",
+   "chi2": 90.8
+  }
+ ]
+}

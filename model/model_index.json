@@ -1,0 +1,232 @@
+{
+ "superposition_rmsd_A": {
+  "7XTW-A": 0.11,
+  "9M8I-A": 0.28,
+  "5XFZ-A": 0.11,
+  "AlphaFold": 0.14,
+  "5XG0-A": 0.23,
+  "5XG0-B": 0.23,
+  "5XG0-C": 0.25,
+  "5XJH-A": 0.26,
+  "6ANE-A": 0.27,
+  "6ANE-B": 0.27,
+  "6ANE-C": 0.27,
+  "6EQD-A": 0.3,
+  "6EQD-B": 0.29,
+  "6EQD-C": 0.28,
+  "6EQE-A": 0.14,
+  "6EQF-A": 0.29,
+  "6EQG-A": 0.3,
+  "6EQG-B": 0.3,
+  "6EQG-C": 0.25,
+  "6EQH-A": 0.27,
+  "6EQH-B": 0.27,
+  "6EQH-C": 0.28,
+  "6ILW-A": 0.17,
+  "6QGC-A": 0.28,
+  "6QGC-B": 0.26,
+  "6QGC-C": 0.31,
+  "6QGC-D": 0.25,
+  "8GU4-A": 0.23,
+  "8GU5-A": 0.36,
+  "9M8H-A": 0.23
+ },
+ "trp185_unbound": [
+  {
+   "chain": "A",
+   "structure": "5XG0-A",
+   "conf": 0,
+   "chi2": 20.7,
+   "off": true
+  },
+  {
+   "chain": "B",
+   "structure": "5XG0-B",
+   "conf": 0,
+   "chi2": 79.4,
+   "off": false
+  },
+  {
+   "chain": "C",
+   "structure": "5XG0-C",
+   "conf": 0,
+   "chi2": 113.1,
+   "off": false
+  },
+  {
+   "chain": "D",
+   "structure": "5XJH-A",
+   "conf": 0,
+   "chi2": 111.7,
+   "off": false
+  },
+  {
+   "chain": "E",
+   "structure": "6ANE-A",
+   "conf": 0,
+   "chi2": 89.3,
+   "off": false
+  },
+  {
+   "chain": "F",
+   "structure": "6ANE-B",
+   "conf": 0,
+   "chi2": 94.3,
+   "off": false
+  },
+  {
+   "chain": "G",
+   "structure": "6ANE-B",
+   "conf": 1,
+   "chi2": 43.7,
+   "off": true
+  },
+  {
+   "chain": "H",
+   "structure": "6ANE-C",
+   "conf": 0,
+   "chi2": -92.2,
+   "off": true
+  },
+  {
+   "chain": "I",
+   "structure": "6ANE-C",
+   "conf": 1,
+   "chi2": -49.9,
+   "off": true
+  },
+  {
+   "chain": "J",
+   "structure": "6EQD-A",
+   "conf": 0,
+   "chi2": 90.4,
+   "off": false
+  },
+  {
+   "chain": "K",
+   "structure": "6EQD-B",
+   "conf": 0,
+   "chi2": 90.1,
+   "off": false
+  },
+  {
+   "chain": "L",
+   "structure": "6EQD-C",
+   "conf": 0,
+   "chi2": 88.8,
+   "off": false
+  },
+  {
+   "chain": "M",
+   "structure": "6EQE-A",
+   "conf": 0,
+   "chi2": 88.4,
+   "off": false
+  },
+  {
+   "chain": "N",
+   "structure": "6EQF-A",
+   "conf": 0,
+   "chi2": 88.9,
+   "off": false
+  },
+  {
+   "chain": "O",
+   "structure": "6EQG-A",
+   "conf": 0,
+   "chi2": 108.6,
+   "off": false
+  },
+  {
+   "chain": "P",
+   "structure": "6EQG-B",
+   "conf": 0,
+   "chi2": 44.2,
+   "off": true
+  },
+  {
+   "chain": "Q",
+   "structure": "6EQG-C",
+   "conf": 0,
+   "chi2": 92.2,
+   "off": false
+  },
+  {
+   "chain": "R",
+   "structure": "6EQH-A",
+   "conf": 0,
+   "chi2": 89.3,
+   "off": false
+  },
+  {
+   "chain": "S",
+   "structure": "6EQH-B",
+   "conf": 0,
+   "chi2": 90.5,
+   "off": false
+  },
+  {
+   "chain": "T",
+   "structure": "6EQH-C",
+   "conf": 0,
+   "chi2": 87.8,
+   "off": false
+  },
+  {
+   "chain": "U",
+   "structure": "6ILW-A",
+   "conf": 0,
+   "chi2": 85.2,
+   "off": false
+  },
+  {
+   "chain": "V",
+   "structure": "6QGC-A",
+   "conf": 0,
+   "chi2": 111.7,
+   "off": false
+  },
+  {
+   "chain": "W",
+   "structure": "6QGC-B",
+   "conf": 0,
+   "chi2": 89.8,
+   "off": false
+  },
+  {
+   "chain": "X",
+   "structure": "6QGC-C",
+   "conf": 0,
+   "chi2": 118.1,
+   "off": false
+  },
+  {
+   "chain": "Y",
+   "structure": "6QGC-D",
+   "conf": 0,
+   "chi2": 87.2,
+   "off": false
+  },
+  {
+   "chain": "Z",
+   "structure": "8GU4-A",
+   "conf": 0,
+   "chi2": 90.4,
+   "off": false
+  },
+  {
+   "chain": "a",
+   "structure": "8GU5-A",
+   "conf": 0,
+   "chi2": 90.4,
+   "off": false
+  },
+  {
+   "chain": "b",
+   "structure": "9M8H-A",
+   "conf": 0,
+   "chi2": 84.8,
+   "off": false
+  }
+ ]
+}
